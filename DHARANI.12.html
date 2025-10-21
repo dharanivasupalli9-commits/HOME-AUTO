@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Automation Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 20px auto;
+      background: #f4f7f8;
+      color: #333;
+      padding: 10px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 30px;
+    }
+    section {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #34495e;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    input[type="checkbox"] {
+      margin-right: 10px;
+      transform: scale(1.2);
+      vertical-align: middle;
+    }
+    #tempHum {
+      text-align: center;
+      margin-top: 40px;
+      font-weight: bold;
+      font-size: 18px;
+      background: #d0e6f7;
+      color: #1e6fa3;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(30, 111, 163, 0.3);
+    }
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      margin-left: 10px;
+      border-radius: 5px;
+      color: white;
+      font-size: 12px;
+    }
+    .on { background: green; }
+    .off { background: red; }
+  </style>
+</head>
+<body>
+
+  <h1>Home Automation Dashboard</h1>
+
+  <section id="bedroom1">
+    <h2>Bedroom 1</h2>
+    <label><input type="checkbox" id="bed1_ac" /> Air Conditioner <span id="bed1_ac_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="bed1_fan" /> Fan <span id="bed1_fan_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="bed1_lamp" /> Lamp <span id="bed1_lamp_status" class="status off">OFF</span></label>
+  </section>
+
+  <section id="bedroom2">
+    <h2>Bedroom 2</h2>
+    <label><input type="checkbox" id="bed2_ac" /> Air Conditioner <span id="bed2_ac_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="bed2_fan" /> Fan <span id="bed2_fan_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="bed2_lamp" /> Lamp <span id="bed2_lamp_status" class="status off">OFF</span></label>
+  </section>
+
+  <section id="kitchen">
+    <h2>Kitchen</h2>
+    <label><input type="checkbox" id="kit_lamp" /> Lamp <span id="kit_lamp_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" disabled checked /> Smoke Sensor (Always On) <span class="status on">ON</span></label>
+    <label><input type="checkbox" id="kit_fan" /> Fan <span id="kit_fan_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" disabled checked /> Refrigerator (Always On) <span class="status on">ON</span></label>
+  </section>
+
+  <section id="hall">
+    <h2>Hall</h2>
+    <label><input type="checkbox" id="hall_tv" /> TV <span id="hall_tv_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="hall_fan" /> Fan <span id="hall_fan_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" id="hall_lamp" /> Lamp <span id="hall_lamp_status" class="status off">OFF</span></label>
+    <label><input type="checkbox" disabled checked /> Refrigerator (Always On) <span class="status on">ON</span></label>
+  </section>
+
+  <div id="tempHum">
+    Temperature: <span id="temp">--</span> °C | Humidity: <span id="hum">--</span> %
+  </div>
+
+  <script>
+    function updateTempHum() {
+      const temp = (20 + Math.random() * 15).toFixed(1);
+      const hum = (30 + Math.random() * 50).toFixed(1);
+      document.getElementById('temp').textContent = temp;
+      document.getElementById('hum').textContent = hum;
+
+      // Bedroom automation
+      toggleDevice('bed1_ac', temp > 28);
+      toggleDevice('bed1_fan', temp > 24 && temp <= 28);
+      toggleDevice('bed1_lamp', hum < 50);
+
+      toggleDevice('bed2_ac', temp > 28);
+      toggleDevice('bed2_fan', temp > 24 && temp <= 28);
+      toggleDevice('bed2_lamp', hum < 50);
+
+      // Kitchen fan if smoke detected randomly
+      const smokeDetected = Math.random() < 0.05;
+      toggleDevice('kit_fan', smokeDetected);
+
+      // Hall lamp if humidity low
+      toggleDevice('hall_lamp', hum < 40);
+    }
+
+    function toggleDevice(id, state) {
+      const checkbox = document.getElementById(id);
+      const status = document.getElementById(id + '_status');
+      if (checkbox) checkbox.checked = state;
+      if (status) {
+        status.textContent = state ? 'ON' : 'OFF';
+        status.className = 'status ' + (state ? 'on' : 'off');
+      }
+    }
+
+    // Allow manual toggles in hall and kitchen
+    const manualIds = ['kit_lamp', 'hall_tv', 'hall_fan'];
+    manualIds.forEach(id => {
+      const cb = document.getElementById(id);
+      const status = document.getElementById(id + '_status');
+      cb.addEventListener('change', () => {
+        status.textContent = cb.checked ? 'ON' : 'OFF';
+        status.className = 'status ' + (cb.checked ? 'on' : 'off');
+      });
+    });
+
+    updateTempHum();
+    setInterval(updateTempHum, 5000);
+  </script>
+
+</body>
+</html>
